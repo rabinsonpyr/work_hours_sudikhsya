@@ -116,9 +116,9 @@ with tab_range:
                 df["work_date"] = pd.to_datetime(df["work_date"])
                 chart = (
                     alt.Chart(df)
-                    .mark_bar(color="#146c78")
+                    .mark_bar(color="#1f77b4")
                     .encode(
-                        x=alt.X("work_date:T", title=None, axis=alt.Axis(format="%d %b")),
+                        x=alt.X("work_date:O", timeUnit="yearmonthdate", title=None, axis=alt.Axis(format="%d %b", labelAngle=-45)),
                         y=alt.Y("hours:Q", title="Hours"),
                         tooltip=[
                             alt.Tooltip("work_date:T", title="Date", format="%a %d %b %Y"),
