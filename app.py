@@ -8,7 +8,7 @@ import streamlit as st
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-st.set_page_config(page_title="Work hours", page_icon="🕒")
+st.set_page_config(page_title="Work hours 🕗 (CROWN SOUVENIR)", page_icon="🕒")
 conn = st.connection("supabase", type="sql")
 
 
@@ -35,7 +35,7 @@ if not st.session_state.get("ok"):
             st.error("Wrong password.")
     st.stop()
 
-st.title("Work hours 🕗 (CROWN SOUVENIR)")
+st.title("Work hours (CROWN SOUVENIR)")
 if st.sidebar.button("Log out"):
     st.session_state.clear()
     st.rerun()
