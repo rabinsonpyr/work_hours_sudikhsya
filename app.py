@@ -35,7 +35,7 @@ if not st.session_state.get("ok"):
             st.error("Wrong password.")
     st.stop()
 
-st.title("Work hours")
+st.title("Work hours 🕗 (CROWN SOUVENIR)")
 if st.sidebar.button("Log out"):
     st.session_state.clear()
     st.rerun()
