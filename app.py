@@ -25,7 +25,7 @@ def load(sql, **params):
 
 # ---------- login ----------
 if not st.session_state.get("ok"):
-    st.title("Work hours")
+    st.title("Work hours 🕗 (CROWN SOUVENIR)")
     with st.form("login"):
         password = st.text_input("Password", type="password")
         if st.form_submit_button("Log in"):
