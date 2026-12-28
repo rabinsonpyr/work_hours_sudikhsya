@@ -8,7 +8,7 @@ import streamlit as st
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-st.set_page_config(page_title="Work hours (CROWN SOUVENIR)", page_icon="🕒")
+st.set_page_config(page_title="Work hours", page_icon="🕒")
 conn = st.connection("supabase", type="sql")
 
 
@@ -50,14 +50,26 @@ with tab_add:
         if st.form_submit_button("Save hours"):
             try:
                 with conn.session as s:
+                    previous = s.execute(
+                        text("select hours from work_hours where work_date = :d"),
+                        {"d": work_date},
+                    ).scalar()
                     s.execute(
-                        text("insert into work_hours (work_date, hours) values (:d, :h)"),
+                        text(
+                            "insert into work_hours (work_date, hours) values (:d, :h) "
+                            "on conflict (work_date) do update set hours = excluded.hours"
+                        ),
                         {"d": work_date, "h": hours},
                     )
                     s.commit()
-                st.success(f"Saved {hours:g} hours for {work_date:%A} {work_date}.")
+                if previous is None:
+                    st.success(f"Saved {hours:g} hours for {work_date:%A} {work_date}.")
+                else:
+                    st.success(
+                        f"Updated {work_date:%A} {work_date}: {float(previous):g} hours changed to {hours:g} hours."
+                    )
             except IntegrityError:
-                st.error(f"{work_date} already has an entry.")
+                st.error("Could not save. Check that the hours are between 0 and 24.")
 
     st.subheader("Latest entries")
     st.dataframe(
