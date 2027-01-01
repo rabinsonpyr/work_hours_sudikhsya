@@ -8,7 +8,7 @@ import streamlit as st
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-st.set_page_config(page_title="Work hours 🕗 (CROWN 👑 SOUVENIR)", page_icon="🕒")
+st.set_page_config(page_title="Work hours", page_icon="🕒")
 conn = st.connection("supabase", type="sql")
 
 
@@ -25,7 +25,7 @@ def load(sql, **params):
 
 # ---------- login ----------
 if not st.session_state.get("ok"):
-    st.title("Work hours 🕗 (CROWN 👑 SOUVENIR)")
+    st.title("Work hours")
     with st.form("login"):
         password = st.text_input("Password", type="password")
         if st.form_submit_button("Log in"):
@@ -35,7 +35,7 @@ if not st.session_state.get("ok"):
             st.error("Wrong password.")
     st.stop()
 
-st.title("Work hours (CROWN 👑 SOUVENIR)")
+st.title("Work hours")
 if st.sidebar.button("Log out"):
     st.session_state.clear()
     st.rerun()
@@ -120,10 +120,9 @@ with tab_range:
                 total = df["hours"].sum()
                 worked = int((df["hours"] > 0).sum())
 
-                m1, m2, m3 = st.columns(3)
+                m1, m2 = st.columns(2)
                 m1.metric("Total hours", f"{total:.2f}")
                 m2.metric("Days worked", worked)
-                m3.metric("Average per day worked", f"{total / worked:.2f}" if worked else "-")
 
                 df["work_date"] = pd.to_datetime(df["work_date"])
                 chart = (
@@ -145,7 +144,14 @@ with tab_range:
                 )
                 st.altair_chart(chart)
 
+                table = df[["work_date", "day", "hours"]].assign(work_date=df["work_date"].dt.date)
+                total_row = pd.DataFrame([{"work_date": "Total", "day": "", "hours": total}])
+                csv_table = pd.concat([table.astype({"work_date": str}), total_row], ignore_index=True)
+                st.download_button(
+                    "Download as CSV",
+                    csv_table.to_csv(index=False),
+                    f"work_hours_{start}_to_{end}.csv",
+                    "text/csv",
+                )
                 with st.expander("Show the rows"):
-                    table = df[["work_date", "day", "hours"]].assign(work_date=df["work_date"].dt.date)
                     st.dataframe(table, hide_index=True)
-                    st.download_button("Download as CSV", table.to_csv(index=False), "work_hours.csv", "text/csv")
